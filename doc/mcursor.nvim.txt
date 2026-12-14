@@ -1,0 +1,126 @@
+*mcursor.nvim.txt*  Extended Multicursor mode for Neovim
+
+                                                                  *mcursor.nvim*
+Requires Neovim 0.13 or newer. See |mcursor| for native cursor commands.
+
+    Usage           |mcursor.nvim-usage|
+    Configuration   |mcursor.nvim-setup|
+    Lua API         |mcursor.nvim-api|
+
+==============================================================================
+USAGE                                                       *mcursor.nvim-usage*
+
+Start on a word or a single-line, characterwise Visual selection.
+For multiline text, use |v_star-default| followed by zqgn (see |zq|).
+Both mappings enter Extended Multicursor mode and leave you in Normal mode:
+
+    <M-d>    Place a cursor at the start of the word or literal Visual text.
+             Repeat to perform n1Q.
+    <M-a>    Place cursors on matches with zq* (Normal) or zqgn (Visual).
+
+In extended mode, these Normal mappings are local to the buffer:
+
+    n        Repeat the search and add a cursor (n1Q).
+    N        Repeat in the opposite direction and add a cursor (N1Q).
+    <M-s>    Remove the extra cursor here, if any, and mark the next match.
+             Always search forward and wrap, even with 'wrapscan' off.
+             If the only match is here, remove its cursor without adding
+             it back. If there are no matches, do nothing.
+
+In "foo foo foo", type <M-d>n<M-s> on the first word to mark the first and
+third matches. Revisiting a match keeps its cursor. |Q| still toggles a
+cursor without moving. Native cursor commands do not enter extended mode.
+
+Editing, undo, redo and Visual mode keep extended mode active. Changing the
+search (|quote/|) keeps existing cursors. The mappings use the new pattern.
+
+In Normal mode, press <Esc> to exit and keep the native cursors, or CTRL-L
+to exit and clear them. Leaving the buffer also restores previous mappings.
+From Insert mode, press <Esc> once to return to Normal and again to exit.
+
+                                                             *hl-MCursorMatch*
+                                                       *hl-MCursorMatchFollow*
+In extended mode, the plugin highlights matches of the current search that
+have an extra cursor at their start. Moving or removing that cursor removes
+the highlight. All plugin highlights disappear on exit.
+
+Highlighting uses |matchstrpos()| on individual lines. It cannot span lines
+or display empty matches. It ignores 'smartcase'; use |/\C| or |/\c| to set
+case explicitly. A search offset may place a cursor away from a match start.
+
+Press |q=| to toggle 'follow'. The match background changes immediately.
+By default, only the background color is set, based on 'background':
+
+    Mode          Highlight group           Dark            Light
+    'nofollow'    MCursorMatch              NvimDarkGreen   NvimLightGreen
+    'follow'      MCursorMatchFollow        NvimDarkYellow  NvimLightYellow
+
+The plugin uses |:nohlsearch| after its searches without changing 'hlsearch'
+or clearing the pattern. Ordinary searches resume their usual highlighting.
+
+==============================================================================
+CONFIGURATION                                               *mcursor.nvim-setup*
+
+Call setup() once after loading the plugin. Defaults: >lua
+
+    require("mcursor").setup({
+      mapping = {
+        select = "<M-d>",
+        select_all = "<M-a>",
+        next = "n",
+        prev = "N",
+        skip = "<M-s>",
+      },
+      indicator = {
+        cmdline = true,
+        statusline = false,
+      },
+    })
+<
+Omitted mappings keep their defaults. Set an individual key to false to
+disable it, or set mapping = false to disable all plugin mappings.
+
+                                                              *hl-MCursorMode*
+The indicators can be enabled independently or together. Both use MCursorMode,
+which defaults to WarningMsg or uses its foreground as a background.
+
+    cmdline       Show a temporary message on entry, exit and changes to
+                  'follow'. Searches and other messages may overwrite it.
+    statusline    Temporarily replace the current window's 'statusline'.
+                  Restore its local value on exit unless another plugin or
+                  the user has replaced it.
+
+Set indicator = false to disable both. Match highlighting and
+|mcursor.nvim.mode()| remain available.
+
+==============================================================================
+LUA API                                                       *mcursor.nvim-api*
+
+    local mc = require("mcursor") ~
+
+mc.setup({opts})                                        *mcursor.nvim.setup()*
+    Configure mappings and indicators. The {opts} table is optional.
+
+mc.select()                                            *mcursor.nvim.select()*
+    Mark the current word or literal Visual selection and enter extended
+    mode. In extended Normal mode, repeat mc.next().
+
+mc.select_all()                                    *mcursor.nvim.select_all()*
+    Mark all reachable matches and enter extended mode. See |zq|.
+
+mc.next()                                                *mcursor.nvim.next()*
+mc.prev()                                                *mcursor.nvim.prev()*
+    Repeat the search with |n| or |N| and add a cursor at the destination.
+    Only active in extended mode.
+
+mc.skip()                                                *mcursor.nvim.skip()*
+    Skip this position and mark the next match. Only active in extended mode.
+
+mc.is_active()                                      *mcursor.nvim.is_active()*
+    Return true in extended mode in this buffer, regardless of cursor count.
+
+mc.mode()                                                *mcursor.nvim.mode()*
+    Return nil outside extended mode, "mcursor" with 'follow' off, or
+    "mcursor-follow" with 'follow' on. Safe to call from a statusline.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
