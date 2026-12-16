@@ -1,13 +1,9 @@
-<pre align="center" style="line-height:1" role="img" aria-label="E = MCⁿ">
-█▀▀▀▀▀▀▀███████████▀▀▀▀▀▀▀█▀▀▀▀▀▀▀█▀▀█▀▀██
-█   ▄▄▄▄██       ██  ▄ ▄  █   ▄▄  █  ▄█  █
-█      ████████████  █ █  █   █████▄▄██▄▄█
-█   ▀▀▀▀██       ██  █ █  █   ▀▀  ████████
-█▄▄▄▄▄▄▄███████████▄▄█▄█▄▄█▄▄▄▄▄▄▄████████
-</pre>
+<p align="center">
+  <img src="logo.svg" alt="mcursor.nvim" style="height: 64px">
+</p>
 
 <p align="center">
-  <strong>mcursor.nvim</strong> - Extended Multicursor mode for Neovim's native cursors.
+  Extended Multicursor mode for Neovim's native cursors.
 </p>
 
 <details open=true>
